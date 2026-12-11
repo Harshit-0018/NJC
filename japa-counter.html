@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Naam Jap Counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon-deep:#2B0E0E;
+    --maroon-card:#3E1414;
+    --maroon-card-2:#4A1818;
+    --ivory:#FBF2DE;
+    --ivory-dim:#D9C7A3;
+    --gold:#E3A73B;
+    --gold-soft:#F4CD73;
+    --vermillion:#C64328;
+    --vermillion-dim:#8C2E1B;
+    --ring-track:rgba(227,167,59,0.18);
+    --on-accent:#FBF2DE;
+    --on-accent-dim:#E8D9B8;
+    --on-gold:#3A220A;
+  }
+  [data-theme="tulsi"]{
+    --maroon-deep:#12241A;
+    --maroon-card:#1B3423;
+    --maroon-card-2:#234029;
+    --ivory:#F1EEDF;
+    --ivory-dim:#B9C7AE;
+    --gold:#D9A441;
+    --gold-soft:#EFC873;
+    --vermillion:#B5502B;
+    --vermillion-dim:#5E3018;
+    --ring-track:rgba(217,164,65,0.18);
+  }
+  [data-theme="saffron"]{
+    --maroon-deep:#FBF1DC;
+    --maroon-card:#F5E1B0;
+    --maroon-card-2:#EFD08A;
+    --ivory:#3F2A12;
+    --ivory-dim:#7A5A2E;
+    --gold:#C8720F;
+    --gold-soft:#B8630C;
+    --vermillion:#C0392B;
+    --vermillion-dim:#E7B98F;
+    --ring-track:rgba(200,114,15,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--maroon-deep);
+    color:var(--ivory);
+    font-family:'Karla',sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 60px;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+    transition:background 0.3s ease, color 0.3s ease;
+  }
+  .app{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;}
+
+  .top-row{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+    margin-bottom:4px;
+  }
+  .title{
+    font-family:'Yatra One',cursive;
+    font-size:30px;
+    color:var(--gold-soft);
+    letter-spacing:0.5px;
+    margin:0;
+    text-align:center;
+  }
+  .sound-toggle{
+    position:absolute;
+    right:0;
+    top:2px;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    border:1px solid var(--vermillion-dim);
+    background:var(--maroon-card);
+    color:var(--gold-soft);
+    font-size:15px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .subtitle{
+    font-size:13px;
+    color:var(--ivory-dim);
+    margin:0 0 12px;
+    text-align:center;
+  }
+
+  .theme-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:16px;
+  }
+  .theme-dot{
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    border:2px solid transparent;
+    cursor:pointer;
+    padding:0;
+  }
+  .theme-dot[data-theme="maroon"]{background:#C64328;}
+  .theme-dot[data-theme="tulsi"]{background:#2F5233;}
+  .theme-dot[data-theme="saffron"]{background:#E08F1E;}
+  .theme-dot.active{border-color:var(--gold-soft);}
+
+  .mantra-tabs{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-bottom:10px;
+  }
+  .mantra-tab{
+    font-family:'Karla',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    padding:8px 14px;
+    border-radius:20px;
+    border:1px solid var(--vermillion-dim);
+    background:transparent;
+    color:var(--ivory-dim);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .mantra-tab.active{
+    background:var(--vermillion);
+    border-color:var(--vermillion);
+    color:var(--on-accent);
+  }
+  .mantra-tab.add{
+    border-style:dashed;
+    color:var(--gold);
+    border-color:var(--gold);
+  }
+
+  .meaning{
+    font-size:12.5px;
+    color:var(--ivory-dim);
+    font-style:italic;
+    text-align:center;
+    max-width:340px;
+    line-height:1.5;
+    margin:0 0 18px;
+  }
+
+  .add-form{
+    display:none;
+    width:100%;
+    margin:-2px 0 20px;
+    gap:8px;
+  }
+  .add-form.open{display:flex;}
+  .add-form input{
+    flex:1;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid var(--vermillion-dim);
+    background:var(--maroon-card);
+    color:var(--ivory);
+    font-size:14px;
+    font-family:'Karla',sans-serif;
+  }
+  .add-form button{
+    padding:0 16px;
+    border-radius:10px;
+    border:none;
+    background:var(--gold);
+    color:var(--on-gold);
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  .ring-wrap{
+    position:relative;
+    width:270px;
+    height:270px;
+    margin-bottom:20px;
+  }
+  .ring-wrap.breathing .ring-track{animation:breathe 3s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{opacity:1;}50%{opacity:0.8;}}
+  .ring-track{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    background:conic-gradient(var(--gold) calc(var(--pct,0) * 1%), var(--ring-track) 0);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background 0.25s ease;
+  }
+  .ring-track::before{
+    content:"";
+    position:absolute;
+    inset:10px;
+    border-radius:50%;
+    background:var(--maroon-deep);
+  }
+  .tap-btn{
+    position:relative;
+    width:196px;
+    height:196px;
+    border-radius:50%;
+    border:none;
+    background:radial-gradient(circle at 38% 32%, #D9622F, var(--vermillion) 60%, var(--vermillion-dim) 100%);
+    color:var(--on-accent);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow:0 0 0 4px rgba(227,167,59,0.25);
+    transition:transform 0.08s ease;
+  }
+  .tap-btn:active{transform:scale(0.95);}
+  .tap-btn.pulse{animation:pulse 0.32s ease;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 4px rgba(227,167,59,0.25);}
+    50%{box-shadow:0 0 0 14px rgba(227,167,59,0.05);}
+    100%{box-shadow:0 0 0 4px rgba(227,167,59,0.25);}
+  }
+  .mantra-label{
+    font-family:'Yatra One',cursive;
+    font-size:20px;
+    color:var(--on-accent);
+    text-align:center;
+    padding:0 20px;
+    line-height:1.25;
+  }
+  .mantra-deva{
+    display:block;
+    font-family:'Yatra One',cursive;
+    font-size:15px;
+    color:var(--on-accent-dim);
+    margin-top:2px;
+  }
+  .bead-count{
+    display:block;
+    font-size:12px;
+    letter-spacing:0.5px;
+    color:var(--on-accent-dim);
+    margin-top:6px;
+  }
+
+  .count-big{
+    font-family:'Yatra One',cursive;
+    font-size:56px;
+    color:var(--gold-soft);
+    margin:2px 0 2px;
+    line-height:1;
+  }
+  .count-caption{
+    font-size:12px;
+    color:var(--ivory-dim);
+    margin-bottom:16px;
+    text-align:center;
+  }
+
+  .goal-block{
+    width:100%;
+    margin-bottom:18px;
+  }
+  .goal-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .goal-text{
+    font-size:12.5px;
+    color:var(--ivory-dim);
+  }
+  .goal-edit{
+    font-size:12px;
+    color:var(--gold);
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:0;
+    text-decoration:underline;
+    font-family:'Karla',sans-serif;
+  }
+  .goal-bar-track{
+    width:100%;
+    height:8px;
+    border-radius:5px;
+    background:var(--maroon-card);
+    overflow:hidden;
+  }
+  .goal-bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--gold), var(--gold-soft));
+    border-radius:5px;
+    transition:width 0.3s ease;
+  }
+
+  .silent-block{
+    width:100%;
+    margin-bottom:18px;
+  }
+  .silent-toggle{
+    width:100%;
+    padding:10px 8px;
+    border-radius:10px;
+    border:1px solid var(--vermillion-dim);
+    background:var(--maroon-card);
+    color:var(--ivory-dim);
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:'Karla',sans-serif;
+  }
+  .silent-panel{
+    display:none;
+    margin-top:10px;
+    background:var(--maroon-card);
+    border:1px solid var(--vermillion-dim);
+    border-radius:10px;
+    padding:12px;
+  }
+  .silent-panel.open{display:block;}
+  .silent-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+    font-size:12.5px;
+    color:var(--ivory-dim);
+  }
+  .silent-row input[type="range"]{flex:1;}
+
+  .stats{
+    width:100%;
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+    margin-bottom:20px;
+  }
+  .stat-card{
+    background:var(--maroon-card);
+    border:1px solid var(--vermillion-dim);
+    border-radius:12px;
+    padding:12px 6px;
+    text-align:center;
+  }
+  .stat-num{
+    font-size:19px;
+    font-weight:700;
+    color:var(--gold-soft);
+  }
+  .stat-label{
+    font-size:11px;
+    color:var(--ivory-dim);
+    margin-top:2px;
+  }
+
+  .calendar-block{
+    width:100%;
+    margin-bottom:20px;
+  }
+  .calendar-title{
+    font-size:12.5px;
+    color:var(--ivory-dim);
+    margin-bottom:8px;
+  }
+  .calendar-grid{
+    display:grid;
+    grid-template-columns:repeat(14, 1fr);
+    gap:4px;
+  }
+  .cal-cell{
+    aspect-ratio:1;
+    border-radius:3px;
+    background:var(--maroon-card);
+  }
+  .cal-cell[data-level="1"]{background:#6B4A1E;}
+  .cal-cell[data-level="2"]{background:#9C7226;}
+  .cal-cell[data-level="3"]{background:var(--gold);}
+  .cal-cell[data-level="4"]{background:var(--gold-soft);}
+
+  .actions{
+    display:flex;
+    gap:10px;
+    width:100%;
+    margin-bottom:20px;
+  }
+  .action-btn{
+    flex:1;
+    padding:11px 8px;
+    border-radius:10px;
+    border:1px solid var(--vermillion-dim);
+    background:var(--maroon-card);
+    color:var(--ivory-dim);
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:'Karla',sans-serif;
+  }
+  .action-btn:active{background:var(--maroon-card-2);}
+
+  .quote-block{
+    width:100%;
+    text-align:center;
+    padding-top:6px;
+    border-top:1px solid var(--vermillion-dim);
+    cursor:pointer;
+  }
+  .quote-text{
+    font-family:'Yatra One',cursive;
+    font-size:14px;
+    color:var(--ivory-dim);
+    line-height:1.6;
+    font-style:italic;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--gold);
+    color:var(--on-gold);
+    padding:10px 20px;
+    border-radius:24px;
+    font-size:13px;
+    font-weight:700;
+    opacity:0;
+    transition:all 0.3s ease;
+    pointer-events:none;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-row">
+    <p class="title">नाम जप</p>
+    <button class="sound-toggle" id="soundToggle" aria-label="Toggle bell sound">🔔</button>
+  </div>
+  <p class="subtitle">Tap the bead with every repetition</p>
+
+  <div class="theme-row" id="themeRow">
+    <button class="theme-dot" data-theme="maroon" title="Maroon"></button>
+    <button class="theme-dot" data-theme="tulsi" title="Tulsi green"></button>
+    <button class="theme-dot" data-theme="saffron" title="Saffron"></button>
+  </div>
+
+  <div class="mantra-tabs" id="mantraTabs"></div>
+
+  <div class="add-form" id="addForm">
+    <input type="text" id="newMantraInput" placeholder="Mantra name, e.g. Hare Krishna" maxlength="40">
+    <button id="newMantraSave">Add</button>
+  </div>
+
+  <p class="meaning" id="meaning"></p>
+
+  <div class="ring-wrap" id="ringWrap">
+    <div class="ring-track" id="ringTrack" style="--pct:0">
+      <button class="tap-btn" id="tapBtn" aria-label="Count one repetition">
+        <span class="mantra-label" id="mantraLabel">Sita Ram</span>
+        <span class="mantra-deva" id="mantraDeva"></span>
+        <span class="bead-count" id="beadCount">0 / 108</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="count-big" id="countBig">0</p>
+  <p class="count-caption" id="countCaption">reps today for this mantra</p>
+
+  <div class="goal-block">
+    <div class="goal-row">
+      <span class="goal-text" id="goalText">0 of 11 malas today</span>
+      <button class="goal-edit" id="goalEdit">set goal</button>
+    </div>
+    <div class="goal-bar-track">
+      <div class="goal-bar-fill" id="goalBarFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="silent-block">
+    <button class="silent-toggle" id="silentToggle">🧘 Silent mode (manasik japa)</button>
+    <div class="silent-panel" id="silentPanel">
+      <div class="silent-row">
+        <span id="silentPaceLabel">Every 3s</span>
+        <input type="range" id="silentPace" min="1" max="8" value="3" step="1">
+      </div>
+      <button class="action-btn" id="silentStart" style="width:100%">Start silent japa</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num" id="statMalas">0</div>
+      <div class="stat-label">Malas today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">Total (all time)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statStreak">0</div>
+      <div class="stat-label">Day streak</div>
+    </div>
+  </div>
+
+  <div class="calendar-block">
+    <p class="calendar-title" id="calendarTitle">Last 28 days</p>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+
+  <div class="actions">
+    <button class="action-btn" id="undoBtn">Undo last</button>
+    <button class="action-btn" id="resetBtn">Reset today</button>
+  </div>
+
+  <div class="quote-block" id="quoteBlock">
+    <p class="quote-text" id="quoteText"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_MANTRAS = ["Sita Ram", "Ram Ram", "Krishna Krishna"];
+const ROUND = 108;
+const STORAGE_KEY = "japa-state-v3";
+const DEFAULT_GOAL = 11;
+
+const MEANINGS = {
+  "Sita Ram": "Invokes Sita and Ram together, joining devotion and righteousness in a single remembrance.",
+  "Ram Ram": "A simple, continuous repetition of Rama's name, said to steady and purify the mind.",
+  "Krishna Krishna": "Calls on Krishna, the embodiment of divine joy and guidance, into the present moment."
+};
+const DEFAULT_MEANING = "A name held in the heart, repeated with faith rather than haste.";
+
+const DEVANAGARI = {
+  "Sita Ram": "सीता राम",
+  "Ram Ram": "राम राम",
+  "Krishna Krishna": "कृष्ण कृष्ण"
+};
+
+const QUOTES = [
+  "Each repetition is a small offering; enough of them, and it becomes a practice.",
+  "The mind wanders. Gently, without frustration, bring it back to the name.",
+  "A mala counted in a hurry and one counted with attention are not really the same mala.",
+  "The name is a boat. Keep rowing steadily and it carries you across.",
+  "Concentration isn't forced into being. It's invited, one repetition at a time.",
+  "There's no wrong number to stop at today, only the returning tomorrow.",
+  "Japa done quietly, with no one watching, is often the most honest kind.",
+  "The name repeated in joy and the name repeated in sorrow both reach the same place.",
+  "Some days the count comes easily. Other days, showing up at all is the practice.",
+  "Repetition is not mechanical when the heart stays with it."
+];
+
+let state = null;
+let audioCtx = null;
+let silentTimer = null;
+let silentRunning = false;
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function daysAgoStr(n){
+  const d = new Date();
+  d.setDate(d.getDate()-n);
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function dayIndexFromEpoch(str){
+  const [y,m,d] = str.split("-").map(Number);
+  return Math.floor(new Date(y, m-1, d).getTime()/86400000);
+}
+
+function freshMantraEntry(){
+  return {
+    total: 0,
+    today: 0,
+    todayDate: todayStr(),
+    malasToday: 0,
+    goalMalas: DEFAULT_GOAL,
+    history: [],
+    dailyTotals: {}
+  };
+}
+
+function freshState(){
+  const mantras = {};
+  DEFAULT_MANTRAS.forEach(m => mantras[m] = freshMantraEntry());
+  return {
+    mantras,
+    order: [...DEFAULT_MANTRAS],
+    current: DEFAULT_MANTRAS[0],
+    streak: 0,
+    lastActiveDate: todayStr(),
+    soundOn: true,
+    quoteDate: null,
+    quoteIndex: 0,
+    theme: "maroon"
+  };
+}
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      return normalizeState(JSON.parse(res.value));
+    }
+  }catch(e){}
+  return freshState();
+}
+
+function normalizeState(s){
+  if(!s.mantras) return freshState();
+  const today = todayStr();
+  Object.keys(s.mantras).forEach(name => {
+    const m = s.mantras[name];
+    if(m.goalMalas === undefined) m.goalMalas = DEFAULT_GOAL;
+    if(!m.dailyTotals) m.dailyTotals = {};
+    if(m.todayDate !== today){
+      m.today = 0;
+      m.malasToday = 0;
+      m.todayDate = today;
+    }
+  });
+  if(!s.order) s.order = Object.keys(s.mantras);
+  if(!s.current) s.current = s.order[0];
+  if(typeof s.streak !== "number") s.streak = 0;
+  if(typeof s.soundOn !== "boolean") s.soundOn = true;
+  if(!s.quoteDate) s.quoteDate = null;
+  if(typeof s.quoteIndex !== "number") s.quoteIndex = 0;
+  if(!s.theme) s.theme = "maroon";
+
+  if(s.lastActiveDate !== today){
+    const yStr = daysAgoStr(1);
+    const activeYesterday = Object.values(s.mantras).some(m => (m.dailyTotals[yStr] || 0) > 0);
+    const activeToday = Object.values(s.mantras).some(m => m.today > 0);
+    if(!activeYesterday && !activeToday){
+      s.streak = 0;
+    }
+    s.lastActiveDate = today;
+  }
+  return s;
+}
+
+async function saveState(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+  }catch(e){}
+}
+
+function currentEntry(){
+  return state.mantras[state.current];
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._h);
+  showToast._h = setTimeout(()=> t.classList.remove("show"), 1800);
+}
+
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  }
+  return audioCtx;
+}
+
+function playBell(){
+  if(!state.soundOn) return;
+  const ctx = ensureAudio();
+  if(!ctx) return;
+  const now = ctx.currentTime;
+  [1, 2.01, 3.2].forEach((mult, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 480 * mult;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.18 / (i+1), now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.7);
+  });
+}
+
+function applyTheme(){
+  document.body.setAttribute("data-theme", state.theme);
+  document.querySelectorAll(".theme-dot").forEach(dot => {
+    dot.classList.toggle("active", dot.dataset.theme === state.theme);
+  });
+}
+
+function renderTabs(){
+  const wrap = document.getElementById("mantraTabs");
+  wrap.innerHTML = "";
+  state.order.forEach(name => {
+    const btn = document.createElement("button");
+    btn.className = "mantra-tab" + (name === state.current ? " active" : "");
+    btn.textContent = name;
+    btn.onclick = () => {
+      if(silentRunning) stopSilent();
+      state.current = name;
+      saveState();
+      renderAll();
+    };
+    wrap.appendChild(btn);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "mantra-tab add";
+  addBtn.textContent = "+ Add";
+  addBtn.onclick = () => {
+    document.getElementById("addForm").classList.toggle("open");
+    document.getElementById("newMantraInput").focus();
+  };
+  wrap.appendChild(addBtn);
+}
+
+function renderCalendar(){
+  const grid = document.getElementById("calendarGrid");
+  grid.innerHTML = "";
+  const m = currentEntry();
+  for(let i = 27; i >= 0; i--){
+    const dStr = daysAgoStr(i);
+    const total = m.dailyTotals[dStr] || 0;
+    const cell = document.createElement("div");
+    cell.className = "cal-cell";
+    let level = 0;
+    if(total > 0) level = 1;
+    if(total >= Math.ceil(ROUND * 0.5)) level = 2;
+    if(total >= ROUND) level = 3;
+    if(total >= ROUND * 2) level = 4;
+    cell.setAttribute("data-level", String(level));
+    cell.title = dStr + ": " + total + " reps";
+    grid.appendChild(cell);
+  }
+}
+
+function renderQuote(){
+  const today = todayStr();
+  if(state.quoteDate !== today){
+    state.quoteDate = today;
+    state.quoteIndex = dayIndexFromEpoch(today) % QUOTES.length;
+  }
+  document.getElementById("quoteText").textContent = "\u201C" + QUOTES[state.quoteIndex] + "\u201D";
+}
+
+function renderAll(){
+  renderTabs();
+  applyTheme();
+  const m = currentEntry();
+  const inRound = m.today % ROUND;
+  const pct = Math.round((inRound / ROUND) * 100);
+  document.getElementById("ringTrack").style.setProperty("--pct", pct);
+  document.getElementById("mantraLabel").textContent = state.current;
+  document.getElementById("mantraDeva").textContent = DEVANAGARI[state.current] || "";
+  document.getElementById("beadCount").textContent = inRound + " / " + ROUND;
+  document.getElementById("countBig").textContent = m.today;
+  document.getElementById("statMalas").textContent = m.malasToday;
+  document.getElementById("statTotal").textContent = m.total;
+  document.getElementById("statStreak").textContent = state.streak;
+  document.getElementById("meaning").textContent = MEANINGS[state.current] || DEFAULT_MEANING;
+
+  const goalPct = Math.min(100, Math.round((m.malasToday / m.goalMalas) * 100));
+  document.getElementById("goalBarFill").style.width = goalPct + "%";
+  document.getElementById("goalText").textContent = m.malasToday + " of " + m.goalMalas + " malas today";
+
+  document.getElementById("soundToggle").textContent = state.soundOn ? "\uD83D\uDD14" : "\uD83D\uDD15";
+
+  renderCalendar();
+  renderQuote();
+}
+
+function bumpDailyTotal(m, dStr, delta){
+  m.dailyTotals[dStr] = Math.max(0, (m.dailyTotals[dStr] || 0) + delta);
+}
+
+function tap(auto){
+  const m = currentEntry();
+  const today = todayStr();
+  m.today += 1;
+  m.total += 1;
+  m.history.push(Date.now());
+  if(m.history.length > 500) m.history.shift();
+  bumpDailyTotal(m, today, 1);
+
+  if(state.streak === 0) state.streak = 1;
+
+  if(m.today % ROUND === 0){
+    m.malasToday += 1;
+    showToast("Mala complete \u2014 " + m.malasToday + " today");
+    playBell();
+    if(navigator.vibrate) navigator.vibrate([40,60,40]);
+    if(m.malasToday === m.goalMalas){
+      setTimeout(()=> showToast("Today's goal reached \uD83C\uDFF5"), 900);
+    }
+  } else if(!auto){
+    if(navigator.vibrate) navigator.vibrate(15);
+  }
+
+  const btn = document.getElementById("tapBtn");
+  btn.classList.remove("pulse");
+  void btn.offsetWidth;
+  btn.classList.add("pulse");
+
+  saveState();
+  renderAll();
+}
+
+function undo(){
+  const m = currentEntry();
+  const today = todayStr();
+  if(m.today <= 0){ showToast("Nothing to undo"); return; }
+  m.today -= 1;
+  m.total = Math.max(0, m.total - 1);
+  bumpDailyTotal(m, today, -1);
+  if((m.today) % ROUND === ROUND - 1 && m.malasToday > 0){
+    m.malasToday -= 1;
+  }
+  m.history.pop();
+  saveState();
+  renderAll();
+}
+
+function resetToday(){
+  const m = currentEntry();
+  const today = todayStr();
+  m.dailyTotals[today] = 0;
+  m.today = 0;
+  m.malasToday = 0;
+  m.history = [];
+  saveState();
+  renderAll();
+  showToast("Today's count reset");
+}
+
+function addMantra(name){
+  name = name.trim();
+  if(!name){ return; }
+  if(state.mantras[name]){ showToast("Already added"); return; }
+  state.mantras[name] = freshMantraEntry();
+  state.order.push(name);
+  state.current = name;
+  document.getElementById("newMantraInput").value = "";
+  document.getElementById("addForm").classList.remove("open");
+  saveState();
+  renderAll();
+}
+
+function editGoal(){
+  const m = currentEntry();
+  const val = prompt("Set daily mala goal for " + state.current + ":", m.goalMalas);
+  if(val === null) return;
+  const n = parseInt(val, 10);
+  if(!isNaN(n) && n > 0){
+    m.goalMalas = n;
+    saveState();
+    renderAll();
+  }
+}
+
+function stopSilent(){
+  clearInterval(silentTimer);
+  silentRunning = false;
+  document.getElementById("silentStart").textContent = "Start silent japa";
+  document.getElementById("ringWrap").classList.remove("breathing");
+}
+
+function startStopSilent(){
+  if(silentRunning){
+    stopSilent();
+  } else {
+    const secs = parseInt(document.getElementById("silentPace").value, 10);
+    silentRunning = true;
+    document.getElementById("silentStart").textContent = "Stop silent japa";
+    document.getElementById("ringWrap").classList.add("breathing");
+    silentTimer = setInterval(()=> tap(true), secs * 1000);
+  }
+}
+
+document.getElementById("tapBtn").addEventListener("click", tap);
+document.getElementById("undoBtn").addEventListener("click", undo);
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if(confirm("Reset today's count for " + state.current + "? Total and streak are kept.")) resetToday();
+});
+document.getElementById("newMantraSave").addEventListener("click", () => {
+  addMantra(document.getElementById("newMantraInput").value);
+});
+document.getElementById("newMantraInput").addEventListener("keydown", (e) => {
+  if(e.key === "Enter") addMantra(e.target.value);
+});
+document.getElementById("goalEdit").addEventListener("click", editGoal);
+document.getElementById("soundToggle").addEventListener("click", () => {
+  state.soundOn = !state.soundOn;
+  ensureAudio();
+  saveState();
+  renderAll();
+  showToast(state.soundOn ? "Bell sound on" : "Bell sound off");
+});
+document.getElementById("quoteBlock").addEventListener("click", () => {
+  state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+  document.getElementById("quoteText").textContent = "\u201C" + QUOTES[state.quoteIndex] + "\u201D";
+  saveState();
+});
+document.querySelectorAll(".theme-dot").forEach(dot => {
+  dot.addEventListener("click", () => {
+    state.theme = dot.dataset.theme;
+    saveState();
+    applyTheme();
+  });
+});
+document.getElementById("silentToggle").addEventListener("click", () => {
+  document.getElementById("silentPanel").classList.toggle("open");
+});
+document.getElementById("silentPace").addEventListener("input", (e) => {
+  document.getElementById("silentPaceLabel").textContent = "Every " + e.target.value + "s";
+  if(silentRunning){
+    stopSilent();
+  }
+});
+document.getElementById("silentStart").addEventListener("click", startStopSilent);
+document.addEventListener("keydown", (e) => {
+  if(e.code === "Space"){ e.preventDefault(); tap(); }
+});
+
+(async function init(){
+  state = await loadState();
+  await saveState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
